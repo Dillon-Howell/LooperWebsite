@@ -1,4 +1,4 @@
-﻿# ArchaldStudio
+# ArchaldStudio
 
 [archaldstudio.com](https://archaldstudio.com) is a static React and TypeScript site built with Vite. It uses the existing Vercel project. Production serves pre-rendered HTML from `dist` with clean URLs. There is no database or account system.
 

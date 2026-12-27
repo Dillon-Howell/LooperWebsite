@@ -1,6 +1,10 @@
 import { readFile, writeFile, mkdir } from 'node:fs/promises'
 import { render, routes, studio } from '../dist-ssr/render.js'
 
+// Validate the raw file, including encoding, as the deployment parser does.
+const config = JSON.parse(await readFile('vercel.json', 'utf8'))
+if (!config.cleanUrls) throw Error('Pre-rendered paths require cleanUrls on Vercel')
+
 const shell = await readFile('dist/index.html', 'utf8')
 for (const path of [...routes, '/404']) {
   // React hoists document metadata above the rendered markup.
