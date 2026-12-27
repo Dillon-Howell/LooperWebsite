@@ -1,20 +1,26 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/png" href="/favicon.png" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>ArchaldStudio — Independent Software Studio</title>
-    <meta name="description" content="ArchaldStudio builds tools for creators. Home of Looper, the multi-track guitar looper app." />
-    <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="ArchaldStudio" />
-    <meta property="og:title" content="ArchaldStudio — Independent Software Studio" />
-    <meta property="og:description" content="ArchaldStudio builds tools for creators. Home of Looper, the multi-track guitar looper app." />
-    <meta property="og:url" content="https://archaldstudio.com" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="ArchaldStudio — Independent Software Studio" />
-    <meta name="twitter:description" content="ArchaldStudio builds tools for creators. Home of Looper, the multi-track guitar looper app." />
-    <script src="https://accounts.google.com/gsi/client" async defer></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0a0a0a" />
+    <link rel="icon" href="/media/archald.png" />
+    <script>
+      try {
+        const html = document.documentElement
+        const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
+        if (reduce || localStorage.getItem('archald-still')) html.classList.add('still')
+        if (
+          location.pathname === '/' &&
+          !location.hash &&
+          !html.classList.contains('still') &&
+          !localStorage.getItem('archald-seen')
+        ) {
+          html.classList.add('opening')
+          setTimeout(() => html.classList.remove('opening'), 2300)
+        }
+      } catch {}
+    </script>
   </head>
   <body>
     <div id="root"></div>
