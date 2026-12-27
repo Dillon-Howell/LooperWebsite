@@ -1,0 +1,142 @@
+.footer-main {
+  grid-template-columns: 1fr 1.14fr;
+  gap: 6vw;
+}
+.footer-main > .composer {
+  min-width: 0;
+}
+.footer-main h2 {
+  font-size: clamp(57px, 7.3vw, 159px);
+}
+.contact-intro {
+  margin-top: 2.3vw;
+  max-width: 24em;
+}
+.composer-options {
+  display: grid;
+  grid-template-columns: minmax(0, 1.22fr) minmax(0, 1fr);
+  gap: 1.7vw;
+}
+.composer label {
+  display: block;
+  position: relative;
+  margin-bottom: clamp(22px, 2.25vw, 40px);
+}
+.composer .mono {
+  display: flex;
+  align-items: center;
+  gap: 1em;
+  margin-bottom: 10px;
+  color: var(--white);
+}
+.composer small {
+  font-size: inherit;
+  color: #afaba7;
+  letter-spacing: 0.04em;
+}
+.composer select,
+.composer textarea {
+  font:
+    500 clamp(16px, 1.13vw, 21px)/1.55 Manrope,
+    Arial,
+    sans-serif;
+  color: var(--white);
+  background: #171716;
+  display: block;
+  box-sizing: border-box;
+  border: 1px solid #ffffff42;
+  border-radius: 0;
+  width: 100%;
+  padding: 14px 18px;
+  resize: vertical;
+  transition: border-color 0.2s;
+}
+.composer select {
+  appearance: none;
+  background: transparent;
+  border-width: 0 0 1px;
+  cursor: pointer;
+  padding: 8px 23px 12px 0;
+  font-weight: 680;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.composer select + svg {
+  pointer-events: none;
+  position: absolute;
+  bottom: 17px;
+  right: 2px;
+}
+.composer option {
+  background: #191918;
+}
+.composer textarea::placeholder {
+  color: #a7a59e;
+}
+.composer textarea:hover,
+.composer select:hover {
+  border-color: #ffffff86;
+}
+.composer textarea:focus,
+.composer select:focus {
+  outline: none;
+  border-color: var(--orange);
+}
+.composer select:focus-visible,
+.composer textarea:focus-visible {
+  outline: 1px solid var(--orange);
+  outline-offset: 4px;
+}
+.composer .manual-copy,
+.composer [role='status'] p {
+  margin-top: 20px;
+  font-size: 15px;
+}
+.composer .manual-copy textarea {
+  margin-top: 10px;
+}
+.footer-main > div > .button {
+  margin: 0 12px 12px 0;
+}
+@media (max-width: 1120px) {
+  .composer-options {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .composer select {
+    padding-top: 0;
+  }
+  .footer-main {
+    grid-template-columns: 1fr 1.17fr;
+    gap: 5vw;
+  }
+}
+@media (max-width: 720px), (max-aspect-ratio: 4/5) and (max-width: 1080px) {
+  .composer {
+    margin-top: 36px;
+  }
+  .footer-main h2 {
+    font-size: 13.5vw;
+  }
+  .contact-intro {
+    margin-top: 21px;
+  }
+  .composer .actions {
+    gap: 6vw;
+  }
+  .composer textarea {
+    padding: 13px;
+  }
+  .composer .mono {
+    margin-bottom: 8px;
+  }
+  .composer select {
+    padding-top: 6px;
+  }
+}
+@media (min-width: 580px) and (max-width: 780px) and (max-aspect-ratio: 4/5) {
+  .composer-options {
+    grid-template-columns: 1fr 0.8fr;
+    gap: 3vw;
+  }
+}

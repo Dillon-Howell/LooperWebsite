@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build && vite build --ssr src/render.tsx --outDir dist-ssr && node scripts/publish.mjs",
+    "artwork": "node scripts/guilloche.mjs && node scripts/artwork.mjs",
+    "build": "tsc -b && vite build && vite build --ssr src/render.tsx --outDir dist-ssr && node scripts/render-pages.mjs",
     "lint": "eslint .",
     "test": "npm run build && playwright test",
     "preview": "vite preview"

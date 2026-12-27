@@ -1,0 +1,290 @@
+.aperture {
+  position: absolute;
+  width: min(86vw, 56svh);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid #ff5d3230;
+  background: radial-gradient(closest-side, transparent 94%, #dd422410 98%, transparent);
+  animation: focus-ring 1.8s cubic-bezier(0.19, 0.65, 0.23, 1) both;
+}
+.aperture i,
+.aperture:after {
+  content: '';
+  position: absolute;
+  inset: -2%;
+  border-radius: 50%;
+  background: repeating-conic-gradient(#ff5038 0 0.35deg, transparent 0.35deg 3deg);
+  mask-image: radial-gradient(closest-side, transparent 95%, black 95.2%);
+}
+.aperture:after {
+  inset: 9%;
+  background: conic-gradient(
+    transparent 0 14%,
+    #ff5038 30%,
+    transparent 31% 66%,
+    #ff5038 80%,
+    transparent 81%
+  );
+  mask-image: radial-gradient(closest-side, transparent 99%, black 99.5%);
+}
+@keyframes focus-ring {
+  0% {
+    transform: rotate(-95deg) scale(0.77);
+    opacity: 0;
+  }
+  49% {
+    opacity: 0.55;
+  }
+  78% {
+    transform: rotate(0) scale(1);
+    opacity: 0.45;
+  }
+  100% {
+    transform: rotate(28deg) scale(1.3);
+    opacity: 0;
+  }
+}
+.hero {
+  background: radial-gradient(ellipse 48% 88% at 74% 50%, #2a0f0d 0%, #120d0c 51%, transparent 95%), #0a0a0a;
+}
+.hero:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0.037;
+  pointer-events: none;
+  background: url('/media/ink.svg');
+}
+.instrument {
+  position: absolute;
+  isolation: isolate;
+  left: 73%;
+  top: 50%;
+  width: min(54vw, 87svh);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  user-select: none;
+}
+.instrument:before,
+.instrument:after {
+  content: '';
+  position: absolute;
+  inset: -10%;
+  pointer-events: none;
+  z-index: -3;
+}
+.hero:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.23;
+  background: repeating-linear-gradient(0deg, transparent 0 3px, #0a000035 3px 4px);
+  mask-image: linear-gradient(to right, transparent 32%, black 88%);
+}
+.hero-copy p {
+  max-width: 24em;
+}
+.instrument:before {
+  background: radial-gradient(ellipse at 45% 60%, #ff2c141d, transparent 56%);
+}
+.instrument:after {
+  background: radial-gradient(closest-side, #000e, transparent);
+  inset: 88% 18% 4%;
+  filter: blur(6px);
+}
+.instrument canvas,
+.still-art,
+.still-art img {
+  pointer-events: none;
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+}
+.instrument .field {
+  z-index: 1;
+}
+.still-art {
+  z-index: 0;
+}
+.still-art img {
+  object-fit: contain;
+}
+.instrument:has(.rendering) .still-art {
+  visibility: hidden;
+}
+.turn {
+  position: absolute;
+  inset: 10%;
+  z-index: 2;
+  cursor: grab;
+  border-radius: 50%;
+  touch-action: pan-y;
+}
+.instrument:not(:has(.rendering)) .turn {
+  visibility: hidden;
+}
+@media (hover: hover) and (pointer: fine) {
+  .turn {
+    cursor:
+      url('/media/drag.svg') 24 24,
+      grab;
+  }
+  .hero:has(.turn:hover) .dial {
+    border-color: #ff563960;
+  }
+  .hero:has(.turn:hover) .dial:before {
+    opacity: 1;
+  }
+}
+.turn:active {
+  cursor: grabbing;
+}
+.turn:focus-visible {
+  outline-width: 1px;
+  outline-offset: 10px;
+}
+.dial {
+  transition: border-color 0.35s;
+  position: absolute;
+  inset: 9%;
+  border: 1px solid #f7ede325;
+  border-radius: 100%;
+  z-index: -1;
+}
+.dial:before,
+.dial:after {
+  content: '';
+  position: absolute;
+  inset: -1.3%;
+  border-radius: 50%;
+  background: repeating-conic-gradient(#fffc 0deg 0.11deg, transparent 0.11deg 2.5deg);
+  mask-image: radial-gradient(closest-side, transparent 98.9%, black 99%);
+  opacity: 0.58;
+}
+.dial:after {
+  inset: 11%;
+  border: 1px solid #fcf8ec23;
+  background: none;
+  mask: none;
+}
+.dial i {
+  width: 9px;
+  height: 9px;
+  position: absolute;
+}
+.dial i:before,
+.dial i:after {
+  content: '';
+  display: block;
+  position: absolute;
+  top: 4px;
+  left: 0;
+  background: #efefdf70;
+  width: 9px;
+  height: 1px;
+}
+.dial i:after {
+  transform: rotate(90deg);
+}
+.dial i:nth-child(1) {
+  left: 0;
+  top: 0;
+}
+.dial i:nth-child(2) {
+  bottom: 0;
+  right: 0;
+}
+.dial i:nth-child(3) {
+  right: 0;
+  top: 0;
+}
+.dial i:nth-child(4) {
+  left: 0;
+  bottom: 0;
+}
+.community {
+  background: #ff5038;
+  color: #0b0b0b;
+  --orange: #0b0b0b;
+}
+.community .primary {
+  color: #fff;
+}
+.community .primary:hover {
+  color: #111;
+}
+.community p {
+  color: #18130f;
+  font-weight: 640;
+}
+.community .socials a:hover {
+  color: #090808;
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}
+.community :focus-visible {
+  outline-color: #fff;
+}
+.guilloche {
+  position: absolute;
+  z-index: -1;
+  right: -12%;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 60%;
+  height: auto;
+  pointer-events: none;
+  object-fit: contain;
+}
+@media (min-aspect-ratio: 2/1) and (min-width: 1200px) {
+  .instrument {
+    width: 46vw;
+  }
+}
+@media (max-width: 1150px) {
+  .instrument {
+    width: min(52vw, 84svh);
+    left: 74%;
+  }
+}
+@media (max-width: 720px), (max-aspect-ratio: 4/5) and (max-width: 1080px) {
+  .instrument {
+    width: min(101vw, calc(var(--picture) - 68px));
+    left: 50%;
+    top: calc(var(--picture) * 0.5 + 13px);
+  }
+  .hero {
+    background: radial-gradient(ellipse at top center, #230d0b 0%, #0a0a0a 54%);
+  }
+  .guilloche {
+    width: 108%;
+    right: -15%;
+    max-width: none;
+    top: -12vw;
+    transform: none;
+    mask-image: linear-gradient(#000 65%, transparent 82%);
+  }
+  .community.pad {
+    padding-top: 80vw;
+  }
+  .hero-copy {
+    pointer-events: none;
+  }
+  .hero-copy p {
+    max-width: 26em;
+  }
+  .mode-label {
+    font-size: clamp(9px, 2.5vw, 12px);
+    letter-spacing: 0.02em;
+    gap: 8px;
+  }
+  .hero:after {
+    mask-image: linear-gradient(black 26%, transparent 55%);
+  }
+  .hero-copy a {
+    pointer-events: auto;
+  }
+}

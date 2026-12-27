@@ -1,24 +1,15 @@
 import { useEffect, useState } from 'react'
-import { ArrowDown, ArrowRight, ArrowUp, ArrowUpRight, Mail } from 'lucide-react'
-import {
-  studio,
-  socials,
-  games,
-  showTeaser,
-  stories,
-  storyPath,
-  gamePath,
-  pressPath,
-  dateLabel,
-  type Story,
-} from './content'
-import { Feature, Back, Press } from './Game'
+import { ArrowRight, ArrowUp, ArrowUpRight, Mail } from 'lucide-react'
+import { studio, socials, games, showTeaser, stories, storyPath, gamePath, pressPath } from './content'
+import { Feature, Press } from './Game'
+import { News, Article } from './Journal'
+import { Contact } from './Contact'
 import { Header, Opening, Hero, Teaser } from './Experience'
 
 function Metadata({
   title,
   description = studio.intro,
-  image = '/media/share.jpg',
+  image = '/media/studio-preview.jpg',
   path,
   article = false,
 }: {
@@ -61,16 +52,17 @@ function Studio() {
       <div className="studio-body">
         <img loading="lazy" alt={studio.name} width="1169" height="983" src={studio.logo} />
         <p className="lead">
-          ArchaldStudio is an independent game studio. We start with the moments we want players to remember.
+          The scariest part of a drive can be the silence. Especially when three friends in the cab all stop
+          talking at once.
         </p>
         <div>
           <p>
-            In our first game, it was the walk back to your truck. A few yards of empty parking lot feel a lot
-            longer when you think someone’s behind you.
+            We’re ArchaldStudio. Right now we make single-player and multiplayer horror. In Scary Trucker, our
+            first game, we wanted a short walk across a parking lot to feel longer than the entire drive.
           </p>
           <p>
-            We like finding those moments in unexpected places. We’re following that curiosity across genres,
-            with ambitions to bring our games to PC and consoles.
+            We start with a feeling and build a world around it. That curiosity takes us beyond horror, too.
+            We want to make games across genres for PC and consoles.
           </p>
         </div>
       </div>
@@ -78,88 +70,10 @@ function Studio() {
   )
 }
 
-function News() {
-  const [more, expand] = useState(false)
-  return (
-    <section className="news pad" id="news">
-      <div className="kicker mono">
-        <i />
-        Studio journal
-      </div>
-      <div className="row">
-        <h2 className="display">News & updates</h2>
-        {stories.length > 3 && (
-          <button className="mono" aria-expanded={more} onClick={() => expand(!more)}>
-            {more ? 'Show less' : 'All news'} {more ? <ArrowUp /> : <ArrowDown />}
-          </button>
-        )}
-      </div>
-      {stories.length === 0 && (
-        <p>
-          Follow the studio on{' '}
-          <a className="inline" href={socials.Discord}>
-            Discord
-          </a>{' '}
-          for our next announcement.
-        </p>
-      )}
-      {stories.slice(0, more ? stories.length : 3).map((post) => (
-        <a key={post.slug} className="story" href={storyPath(post)}>
-          <div>
-            <img loading="lazy" alt="" src={post.thumbnail ?? post.image} />
-          </div>
-          <div className="mono">
-            <time dateTime={post.date}>{dateLabel(post.date)}</time>
-            <span>{post.category}</span>
-          </div>
-          <h3>{post.title}</h3>
-          <ArrowUpRight />
-        </a>
-      ))}
-    </section>
-  )
-}
-
-function Article({ story }: { story: Story }) {
-  const game = games.find((g) => g.slug === story.game)
-  return (
-    <article className="article inner">
-      <Back href="/#news">All news</Back>
-      <div className="kicker mono">
-        <i />
-        {story.category} / {dateLabel(story.date)}
-      </div>
-      <h1 className="display">{story.title}</h1>
-      <div className="prose">
-        {game && (
-          <a className="mono" href={gamePath(game)}>
-            {game.name} <ArrowUpRight />
-          </a>
-        )}
-        {story.trailer ? (
-          <video controls playsInline preload="none" poster={story.image} src={story.trailer}>
-            {game?.captions && <track src={game.captions} kind="captions" srcLang="en" label="English" />}
-          </video>
-        ) : (
-          <img src={story.image} alt="" />
-        )}
-        {story.body.map((p) => (
-          <p key={p}>{p}</p>
-        ))}
-        {story.source && (
-          <a className="button outline" href={story.source.url}>
-            {story.source.label} <ArrowUpRight />
-          </a>
-        )}
-      </div>
-    </article>
-  )
-}
-
 function Community() {
   return (
     <section className="community pad" id="community">
-      <img className="ocean" loading="lazy" src="/media/tide.webp" alt="" />
+      <img className="guilloche" src="/media/guilloche.svg" alt="" loading="lazy" />
       <div className="kicker mono">
         <i />
         Community
@@ -167,7 +81,7 @@ function Community() {
       <h2 className="display">
         Join the pack<span className="period">.</span>
       </h2>
-      <p>Meet other players, find a co-op crew and share your clips with the studio.</p>
+      <p>Find a co-op crew, share your closest calls and talk directly to the studio on Discord.</p>
       <a className="button primary" href={socials.Discord} target="_blank" rel="noreferrer">
         Join our Discord <ArrowUpRight />
       </a>
@@ -186,7 +100,8 @@ function Community() {
   )
 }
 
-function Footer() {
+function Footer({ path }: { path: string }) {
+  const game = games.find((g) => [gamePath(g), pressPath(g)].includes(path))
   return (
     <footer className="pad" id="contact">
       <div className="footer-main">
@@ -196,6 +111,10 @@ function Footer() {
             Contact & press
           </div>
           <h2 className="display">Get in touch</h2>
+          <p className="contact-intro">
+            Choose a topic and fill in the template. Add a personal note, then review the draft in your email
+            app.
+          </p>
           <a className="mail" href={'mailto:' + studio.contact}>
             <Mail />
             {studio.contact}
@@ -208,14 +127,7 @@ function Footer() {
             </a>
           ))}
         </div>
-        <div className="topics">
-          {studio.topics.map((topic) => (
-            <a key={topic} href={'mailto:' + studio.contact + '?subject=' + encodeURIComponent(topic)}>
-              {topic}
-              <ArrowUpRight />
-            </a>
-          ))}
-        </div>
+        <Contact game={game?.slug} press={!!game && path === pressPath(game)} />
       </div>
       <div className="footer-line mono">
         <a href="/#top">
@@ -303,6 +215,13 @@ function Page({ path }: { path: string }) {
       </>
     )
   }
+  if (path === '/news/steam')
+    return (
+      <>
+        <meta name="robots" content="noindex,follow" />
+        <Article />
+      </>
+    )
   const story = stories.find((s) => storyPath(s) === path)
   if (story)
     return (
@@ -337,6 +256,23 @@ function Page({ path }: { path: string }) {
 export function App({ path }: { path: string }) {
   const route = path.replace(/\/$/, '').replace(/\.html$/, '') || '/'
   useEffect(() => {
+    // Vite's development shell is empty when the browser first resolves a fragment.
+    // Pre-rendered pages retain native anchor navigation and history restoration.
+    if (!import.meta.env.DEV || !location.hash || window.scrollY) return
+    const hash = location.hash
+    let cancelled = false
+    const frame = requestAnimationFrame(() => {
+      void document.fonts.ready.then(() => {
+        if (cancelled || location.hash !== hash || window.scrollY) return
+        document.getElementById(hash.slice(1))?.scrollIntoView({ block: 'start', behavior: 'instant' })
+      })
+    })
+    return () => {
+      cancelled = true
+      cancelAnimationFrame(frame)
+    }
+  }, [])
+  useEffect(() => {
     const observer = new IntersectionObserver((entries) =>
       entries.forEach((e) => {
         e.target.classList.toggle('in-view', e.isIntersecting)
@@ -356,7 +292,7 @@ export function App({ path }: { path: string }) {
       <main id="main">
         <Page path={route} />
       </main>
-      <Footer />
+      <Footer path={route} />
     </div>
   )
 }

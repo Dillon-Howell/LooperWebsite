@@ -1,5 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowRight, ArrowLeft, ArrowUpRight, Play, X, Download, Maximize2, ShoppingBag } from 'lucide-react'
+import {
+  ArrowRight,
+  ArrowLeft,
+  ArrowUpRight,
+  Play,
+  X,
+  Download,
+  Maximize2,
+  ShoppingBag,
+  UsersRound,
+} from 'lucide-react'
 import { dateLabel, gamePath, pressPath, studio, type Game } from './content'
 
 function Player({ game, onExit, start }: { game: Game; onExit: () => void; start: number }) {
@@ -14,8 +24,14 @@ function Player({ game, onExit, start }: { game: Game; onExit: () => void; start
   }
   useEffect(() => {
     const dialog = modal.current!
+    const trigger = document.activeElement
     dialog.showModal()
-    return () => dialog.close()
+    document.dispatchEvent(new Event('studio-viewer'))
+    return () => {
+      dialog.close()
+      if (trigger instanceof HTMLElement) trigger.focus({ preventScroll: true })
+      document.dispatchEvent(new Event('studio-viewer'))
+    }
   }, [])
   return (
     <dialog
@@ -202,6 +218,10 @@ export function Feature({ game, detail = false }: { game: Game; detail?: boolean
             <img src={game.logo} alt={game.name} loading={detail ? 'eager' : 'lazy'} />
           </Title>
           <p>{game.summary}</p>
+          <div className="mode-label mono">
+            <UsersRound size={18} aria-hidden="true" />
+            {game.modes}
+          </div>
           <div className="actions">
             <StoreLinks game={game} />
           </div>
@@ -220,6 +240,11 @@ export function Feature({ game, detail = false }: { game: Game; detail?: boolean
             )}
           </div>
         </div>
+        <noscript>
+          <a className="button outline" href={game.trailer}>
+            Watch trailer
+          </a>
+        </noscript>
         <button className="watch mono" onClick={() => set(-1)}>
           <span>
             <Play size={26} fill="currentColor" />

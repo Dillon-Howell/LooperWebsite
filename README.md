@@ -1,38 +1,57 @@
 # ArchaldStudio
 
-[archaldstudio.com](https://archaldstudio.com) is a static React and TypeScript site built with Vite. It uses the existing Vercel project. Production serves pre-rendered HTML from `dist` with clean URLs. There is no database or account system.
+The studio site uses Vite, React and TypeScript. The production build pre-renders the home, game, press and journal pages. One read-only Vercel Function fetches official Steam announcements.
 
-## Local workflow
+## Local preview and editing
 
-Use Node 22.12+ or Node 24, npm and Chrome.
+Use Node 24, npm and Chrome. In PowerShell run these commands in this folder.
 
-```sh
-npm ci
-npm run dev
-npm run lint
-npm test
+```powershell
+npm.cmd ci
+npm.cmd run dev -- --host 127.0.0.1 --port 5180 --strictPort --open
 ```
 
-`npm test` builds the site, starts a local preview and runs Playwright tests at desktop and mobile sizes. The checks include trailer decoding, the media dialog, keyboard controls, the press download, pre-rendered metadata, motion preferences and axe scans.
+- [Local website](http://127.0.0.1:5180/) opens the working site.
+- [Local studio editor](http://127.0.0.1:5180/editor/) creates and edits studio articles. Choose **Studio (general)** or a game, set a title and date, pick a category and cover, then write the story. Leave a blank line between paragraphs. **Save locally** writes to [content/studio-posts.json](content/studio-posts.json). Use **Open saved article** to review the page.
+- Each article gets a stable URL. Its slug can be edited before the first save. The date is a display date. All saved posts appear locally and are included in the next build, even if the date is in the future. Keep unreleased or sensitive material outside the repository.
+- Only the development server exposes the editor. It accepts changes from the same local origin, validates the content and rejects concurrent edits. Saving a post never pushes to Git or deploys the website.
+- The production branch of the existing LooperWebsite repository is connected to Vercel. Pushing to that branch can publish the site. Keep changes local until publication is authorized.
 
-For a manual production check, run `npm run build` followed by `npm run preview`. Direct links should work with the clean URL setting in `vercel.json`. Every entry in `routes` gets an HTML file and a sitemap entry. The build also emits a separate 404 page.
+## News and updates
 
-## Publish an update
+The home page has filters for all updates, general studio news and each released game. Game news includes authored posts and official Steam announcements. Steam posts open in a reader with a link to the original. The [Steam API handler](api/steam-news.ts) fetches up to 50 recent items per configured app from Steam’s community announcements feed. It strips embedded markup and does not accept arbitrary app IDs or remote URLs.
 
-Edit [src/content.ts](src/content.ts). Each story needs a unique URL slug, category, title, ISO date, lead image and an array of paragraphs. Optionally add a game slug, small thumbnail, trailer or source link. Use `storyPath` for internal links. The first three stories appear on the homepage and All news expands the index. An empty list keeps the Discord invitation.
+The function and Vercel edge each cache successful responses for five minutes. The site checks for new posts while a tab is visible. Updates can take several minutes to appear. No Steam API key or rebuild is needed for new Steam posts. The browser can retry after an outage. A small curated archive in [src/content.ts](src/content.ts) preserves the original URLs and provides offline summaries. Announcement IDs are strings. Matching IDs use the live content without duplicating the archive entry.
 
-The current Scary Trucker posts summarize [official Steam announcements](https://steamcommunity.com/games/5614750/announcements/). Each article links to the original. Check the date and source before publishing.
+## Games, media and contact
 
-## Add a game
+1. Add approved game assets to a folder inside `public` and a ZIP in `public/press`. The studio provides the dog mark, game imagery, screenshots and trailer. The Scary Trucker trailer ends at its title before the old wishlist card.
+2. In [src/content.ts](src/content.ts) add a typed `Game` to `games`. Use a unique lowercase slug, landscape key art, transparent game logo, social cover, trailer with captions, release information, modes, store, screenshots and press kit. Only add confirmed merchandise and social links.
+3. For a released game on Steam, add its slug and public app ID to [shared/steam.ts](shared/steam.ts). Optionally associate specific screenshots with announcement IDs in `steamShots`. Otherwise new Steam items use the official game cover.
+4. At reveal, update `showTeaser` as needed. The teaser uses an abstract mathematical knot and contains no details about any unannounced game.
 
-1. Put approved files in a new directory inside `public`. Put the press ZIP in `public/press`.
-2. Add a typed `Game` in [src/content.ts](src/content.ts) and include it in `games`. Provide landscape artwork with the subject to the left, a separate transparent game logo, a social preview, an MP4, captions and at least one screenshot. Use short slugs with lowercase letters, digits and hyphens.
-3. Turn off `showTeaser` at reveal if it no longer applies. The teaser uses only procedural geometry. Keep unreleased project data outside this public repository.
-4. Verify the homepage, game and press pages, ZIP contents and store links. Push the tested changes to the production branch to deploy.
+The studio contact, topics and profile links are centralized in [src/content.ts](src/content.ts). The contact form assembles a mail draft in the browser. Drafts stay in memory until the visitor leaves the page. Visitors send from their own mail app or copy the message. The website has no access to the studio inbox and requires no mail credentials.
 
-## Studio settings and media
+## Graphics and performance
 
-- Edit `studio` and `socials` for contact topics, the public inbox and official profiles. Missing social links stay hidden. Contacts open an email draft with a topic. The site does not send or store submissions.
-- The dog mark comes from the studio logo. The three illustrated worlds are standalone studio art. Use paired WebP files named after each world ID, with a smaller `-sm` version.
-- The [Steam listing](https://store.steampowered.com/app/5614750/) and studio exports supply the Scary Trucker imagery, screenshots and trailer. The web trailer fades at the title before the old wishlist card. The press ZIP contains the original brand and game assets.
-- [src/graphics.ts](src/graphics.ts) contains the WebGL 2 geometry, shaders and visibility controls. The static sculpture is a render of this mesh. The wind effect uses the Web Audio API and starts only on request. Fonts are bundled locally.
+[src/kinetic.ts](src/kinetic.ts) generates three interactive studies using instanced geometry and point fields. [src/graphics.ts](src/graphics.ts) constructs the teaser. [src/stage.ts](src/stage.ts) caps drawing resolution, adapts to slow frame times and pauses the canvases when offscreen, when the tab is hidden or while the media viewer is open.
+
+The opening plays once per browser and can be skipped. Reduced motion, paused motion and devices without WebGL use still artwork. Sound is synthesized ambient wind and starts only by request. Fonts are bundled locally.
+
+```powershell
+npm.cmd run artwork
+```
+
+This optional command generates the community pattern, responsive stills and social preview from the actual scene code using local Chrome. Review the generated artwork when changing the scene, colors or headline.
+
+## Verification
+
+```powershell
+npm.cmd run lint
+npm.cmd test
+npm.cmd run preview -- --host 127.0.0.1 --port 4181 --strictPort
+```
+
+The test command runs TypeScript, builds the site, starts a production preview and runs Playwright in Chrome. It checks motion and graphics fallbacks, trailer decoding, gallery navigation and focus, downloads, pre-rendered metadata, keyboard accessibility, news filters, fallback states, contact drafts and local post editing in isolated test folders. The editor is absent from preview builds. The preview serves the same Steam handler as Vercel.
+
+`npm run build` writes local files only. [scripts/render-pages.mjs](scripts/render-pages.mjs) generates the static pages, sitemap, robots file and 404 page. The Vercel project uses clean URLs and the `dist` output directory. A static file server alone will use the archived news unless it also hosts the Steam function.

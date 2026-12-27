@@ -1,28 +1,51 @@
+import studioPosts from '../content/studio-posts.json' with { type: 'json' }
+import { steamApps, steamURL } from '../shared/steam'
+
 export const studio = {
   name: 'ArchaldStudio',
   origin: 'https://archaldstudio.com',
-  intro: 'An independent game studio creating unexpected experiences.',
+  intro: 'We’re an independent game studio making horror you can face alone or with friends.',
   motto: 'Independent by design. Different by nature.',
   logo: '/media/archald.png',
-  contact: 'dillonleehowell@gmail.com', // Public support contact listed on Steam
+  contact: 'dillon@archaldstudio.com',
   topics: [
-    'General inquiries',
-    'Content creators',
-    'Press & media',
-    'Publishing opportunities',
-    'Business inquiries',
-    'Platform partnerships',
+    {
+      name: 'General inquiries',
+      greeting: 'I have a question for the team.',
+      prompts: ['My name', 'What it’s about'],
+    },
+    {
+      name: 'Content creators',
+      greeting: 'I’d love to feature your work on my channel.',
+      prompts: ['Creator name', 'Channel link', 'Coverage plans'],
+    },
+    {
+      name: 'Press & media',
+      greeting: 'I’m getting in touch about media coverage.',
+      prompts: ['Name and publication', 'Request', 'Deadline, if applicable'],
+    },
+    {
+      name: 'Publishing opportunities',
+      greeting: 'I’d like to discuss a publishing opportunity.',
+      prompts: ['Name and company', 'Opportunity', 'Proposed timing'],
+    },
+    {
+      name: 'Business inquiries',
+      greeting: 'I’d like to talk about working together.',
+      prompts: ['Name and role', 'Company or website', 'Proposal'],
+    },
+    {
+      name: 'Platform partnerships',
+      greeting: 'I’d like to discuss bringing your work to our platform.',
+      prompts: ['Name and role', 'Platform', 'Partnership idea'],
+    },
   ],
 }
 
 export const worlds = [
-  {
-    id: 'summit',
-    title: 'The summit',
-    description: 'A retriever in a red scarf looks out over a sea of suspended rock.',
-  },
-  { id: 'tide', title: 'High tide', description: 'The dog watches a whale sail over a stormy ocean.' },
-  { id: 'signal', title: 'Night signal', description: 'From a rooftop the dog surveys a distant city.' },
+  { id: 'helix', title: 'Helix', description: 'A twisted ring of rotating graphite fins lit in red.' },
+  { id: 'flux', title: 'Flux', description: 'A breathing sphere woven from waves of points of light.' },
+  { id: 'lattice', title: 'Lattice', description: 'An orbiting lattice of precision-cut cubes.' },
 ]
 
 export interface Game {
@@ -75,9 +98,9 @@ const trucker: Game = {
     'Drive alone or bring up to three friends along for the ride.',
   ],
   platforms: ['Windows', 'macOS', 'Linux'],
-  modes: 'Solo or online co-op · 1–4 players',
+  modes: 'Single-player or online co-op · 1–4 players',
   genre: 'First-person horror',
-  store: { name: 'Steam', url: 'https://store.steampowered.com/app/5614750/' },
+  store: { name: 'Steam', url: 'https://store.steampowered.com/app/' + steamApps['scary-trucker'] + '/' },
   shop: 'https://scarytruckergame.myshopify.com',
   art: '/scary-trucker/hero.webp',
   cover: '/scary-trucker/cover.jpg',
@@ -95,6 +118,15 @@ const trucker: Game = {
   },
 }
 export const games: Game[] = [trucker]
+// Optional covers for Steam announcements that did not include suitable art.
+export const steamShots: Record<string, Game['screenshots'][number]> = {
+  '1852363463742547': trucker.screenshots[6],
+  '1852363463739333': trucker.screenshots[4],
+  '1852363463734681': trucker.screenshots[9],
+  '1852363463733717': trucker.screenshots[2],
+  '1852363463727982': trucker.screenshots[3],
+  '1851729137131865': trucker.screenshots[1],
+}
 export const showTeaser = true
 
 export const socials: Record<string, string | undefined> = {
@@ -106,17 +138,20 @@ export const socials: Record<string, string | undefined> = {
   Merchandise: trucker.shop,
 }
 
-type Category =
-  | 'Announcement'
-  | 'Development'
-  | 'Release'
-  | 'Patch notes'
-  | 'Trailer'
-  | 'Community'
-  | 'Behind the scenes'
-  | 'Creator coverage'
+export const categories = [
+  'Announcement',
+  'Development',
+  'Release',
+  'Patch notes',
+  'Trailer',
+  'Community',
+  'Behind the scenes',
+  'Creator coverage',
+] as const
+export type Category = (typeof categories)[number]
 export interface Story {
   slug: string
+  steamId?: string
   category: Category
   game?: string
   title: string
@@ -137,6 +172,7 @@ function update(
 ): Story {
   const image = typeof index === 'number' ? trucker.screenshots[index].src : index
   return {
+    steamId: id,
     slug: title.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
     title,
     date,
@@ -147,12 +183,12 @@ function update(
     body,
     source: {
       label: 'Original post on Steam',
-      url: 'https://steamcommunity.com/games/5614750/announcements/detail/' + id,
+      url: steamURL(trucker.slug, id),
     },
   }
 }
 
-export const stories: Story[] = [
+export const steamArchive: Story[] = [
   update(
     '1852363463750507',
     'Room for One More',
@@ -194,11 +230,53 @@ export const stories: Story[] = [
     ),
     trailer: trucker.trailer,
   },
-].sort((a, b) => b.date.localeCompare(a.date))
+]
+
+export const authored = studioPosts as Story[]
+export const newestFirst = (a: Story, b: Story) => b.date.localeCompare(a.date)
+export const stories = [...authored, ...steamArchive].sort(newestFirst)
+export const coverOptions = [
+  { label: 'Studio · Helix', image: '/media/studio-preview.jpg' },
+  ...worlds.map((w) => ({ label: 'Studio · ' + w.title + ' / close-up', image: '/media/' + w.id + '.webp' })),
+  ...games.flatMap((game) => [
+    { label: game.name + ' · Key art', image: game.cover },
+    ...game.screenshots.map((shot) => ({ label: game.name + ' · ' + shot.alt, image: shot.src })),
+  ]),
+]
+export function imageThumb(image: string) {
+  return (
+    games.flatMap((g) => g.screenshots).find((s) => s.src === image)?.thumb ??
+    (image.startsWith('/media/') ? image.replace('.webp', '-sm.webp') : image)
+  )
+}
+export function validStory(post: Story) {
+  return (
+    typeof post.slug === 'string' &&
+    /^[a-z0-9]+(-[a-z0-9]+)*$/.test(post.slug) &&
+    post.slug.length <= 90 &&
+    post.slug !== 'steam' &&
+    !steamArchive.some((s) => s.slug === post.slug) &&
+    typeof post.title === 'string' &&
+    !!post.title.trim() &&
+    post.title.length <= 175 &&
+    /^\d{4}-\d\d-\d\d$/.test(post.date) &&
+    Number.isFinite(Date.parse(post.date)) &&
+    new Date(post.date).toISOString().startsWith(post.date) &&
+    categories.includes(post.category) &&
+    (!post.game || games.some((game) => game.slug === post.game)) &&
+    Array.isArray(post.body) &&
+    post.body.length > 0 &&
+    post.body.every((p) => typeof p === 'string' && p.trim().length > 0) &&
+    coverOptions.some((c) => c.image === post.image)
+  )
+}
 
 export const gamePath = (game: Game) => '/games/' + game.slug
 export const pressPath = (game: Game) => '/press/' + game.slug
-export const storyPath = (post: Story) => '/news/' + post.slug
+export const storyPath = (post: Story) =>
+  post.slug === 'steam' && post.steamId
+    ? '/news/steam?game=' + encodeURIComponent(post.game!) + '&id=' + post.steamId
+    : '/news/' + post.slug
 export const routes = [
   '/',
   ...games.flatMap((game) => [gamePath(game), pressPath(game)]),

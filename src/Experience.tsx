@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Menu, Pause, PawPrint, Play, X } from 'lucide-react'
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Menu, Pause, Play, X } from 'lucide-react'
 import { studio, worlds } from './content'
 
 function stopIntro() {
@@ -17,8 +17,8 @@ export function Opening() {
       if (['Escape', 'Enter', ' ', 'Tab'].includes(e.key)) stopIntro()
     }
     window.addEventListener('keydown', skip)
-    window.addEventListener('wheel', stopIntro)
-    window.addEventListener('touchmove', stopIntro)
+    window.addEventListener('wheel', stopIntro, { passive: true })
+    window.addEventListener('touchmove', stopIntro, { passive: true })
     return () => {
       window.removeEventListener('keydown', skip)
       window.removeEventListener('wheel', stopIntro)
@@ -33,6 +33,9 @@ export function Opening() {
         if (e.target === e.currentTarget) stopIntro()
       }}
     >
+      <span className="aperture" aria-hidden="true">
+        <i />
+      </span>
       <span className="intro-mark">
         <img src={studio.logo} alt={studio.name} />
       </span>
@@ -189,16 +192,17 @@ export function Field({ sculpture = false, still }: { sculpture?: boolean; still
   const canvas = useRef<HTMLCanvasElement>(null)
   useEffect(() => {
     const node = canvas.current!
-    if (still) return
+    if (still || document.documentElement.classList.contains('still')) return
     let disposed = false
     let cleanup: (() => void) | undefined
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (!entry.isIntersecting) return
         observer.disconnect()
-        void import('./graphics')
+        const renderer = sculpture ? import('./graphics') : import('./kinetic')
+        void renderer
           .then(({ install }) => {
-            if (!disposed) cleanup = install(node, sculpture)
+            if (!disposed) cleanup = install(node)
           })
           .catch(() => (node.hidden = true))
       },
@@ -214,82 +218,36 @@ export function Field({ sculpture = false, still }: { sculpture?: boolean; still
   return <canvas ref={canvas} aria-hidden="true" className="field" />
 }
 
-function Companion() {
-  const [pats, pet] = useState(0)
-  useEffect(() => {
-    if (!pats) return
-    const timer = setTimeout(() => pet(0), 2100)
-    return () => clearTimeout(timer)
-  }, [pats])
-  return (
-    <button className="companion" aria-label="Pet the dog" onClick={() => pet((count) => count + 1)}>
-      <span className="sr" aria-live="polite">
-        {pats > 0 ? 'Three paw prints appear.' : ''}
-      </span>
-      {pats > 0 && (
-        <span aria-hidden="true" className="prints" key={pats}>
-          <PawPrint />
-          <PawPrint />
-          <PawPrint />
-        </span>
-      )}
-    </button>
-  )
-}
-
 export function Hero({ still, toggle }: { still: boolean; toggle: () => void }) {
   const [index, set] = useState(0)
-  const [visited, visit] = useState([0])
-  const [pending, wait] = useState<number | null>(null)
-  const [error, fail] = useState(false)
-  const requested = useRef(0)
+  const art = worlds[index]
   function move(step: number) {
-    const next = (requested.current + step + worlds.length) % worlds.length
-    requested.current = next
-    fail(false)
-    if (visited.includes(next)) {
-      set(next)
-      wait(null)
-      return
-    }
-    wait(next)
-    const img = new Image()
-    img.src = '/media/' + worlds[next].id + (matchMedia('(max-width:680px)').matches ? '-sm' : '') + '.webp'
-    img
-      .decode()
-      .then(() => {
-        if (requested.current !== next) return
-        visit((old) => (old.includes(next) ? old : [...old, next]))
-        set(next)
-        wait(null)
-      })
-      .catch(() => {
-        if (requested.current === next) {
-          wait(null)
-          fail(true)
-        }
-      })
+    set((current) => (current + step + worlds.length) % worlds.length)
   }
   return (
-    <section className="hero" aria-label="Studio worlds" data-world={index}>
-      <div className="landscape" aria-hidden="true">
-        {worlds.map(
-          ({ id }, i) =>
-            visited.includes(i) && (
-              <picture key={id} className={index === i ? 'show' : ''}>
-                <source media="(max-width: 680px)" srcSet={'/media/' + id + '-sm.webp'} />
-                <img
-                  fetchPriority={i === 0 ? 'high' : 'auto'}
-                  alt=""
-                  src={'/media/' + id + '.webp'}
-                  onError={() => fail(true)}
-                />
-              </picture>
-            ),
+    <section className="hero" aria-label="Geometric studio art" data-world={index}>
+      <div className="instrument" data-art={index}>
+        <div className="dial" aria-hidden="true">
+          <i />
+          <i />
+          <i />
+          <i />
+        </div>
+        <picture aria-hidden="true" className="still-art">
+          <source media="(max-width: 720px)" srcSet={'/media/' + art.id + '-sm.webp'} />
+          <img alt="" fetchPriority="high" width="1440" height="1440" src={'/media/' + art.id + '.webp'} />
+        </picture>
+        <Field still={still} />
+        {!still && (
+          <button
+            type="button"
+            className="turn"
+            aria-label={'Spin ' + art.title}
+            aria-description="Drag to rotate, or press to spin."
+            title="Drag to rotate or tap to spin"
+          />
         )}
       </div>
-      <Field still={still} />
-      <Companion />
       <div className="hero-copy">
         <div className="kicker mono">
           <i />
@@ -326,19 +284,16 @@ export function Hero({ still, toggle }: { still: boolean; toggle: () => void }) 
             {still ? <Play size={15} /> : <Pause size={15} />}
           </button>
           <div className="counter mono" aria-live="polite">
-            <span className={error ? 'art-error' : 'sr'}>
-              {error ? 'Artwork unavailable' : worlds[index].description}
-            </span>
-            0{index + 1}
-            <span className={pending !== null ? 'meter waiting' : 'meter'}>
+            <span className="sr">{art.description}</span>0{index + 1}
+            <span className="meter">
               <i style={{ transform: 'translateX(' + index * 100 + '%)' }} />
             </span>
             <span>0{worlds.length}</span>
           </div>
-          <button className="circle" onClick={() => move(-1)} aria-label="Previous world">
+          <button className="circle" onClick={() => move(-1)} aria-label="Previous artwork">
             <ArrowLeft />
           </button>
-          <button className="circle" onClick={() => move(1)} aria-label="Next world">
+          <button className="circle" onClick={() => move(1)} aria-label="Next artwork">
             <ArrowRight />
           </button>
         </div>

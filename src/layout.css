@@ -205,9 +205,6 @@ dialog[open] {
   .hero h1 {
     font-size: 7.15vw;
   }
-  .landscape img {
-    object-position: 72% 37%;
-  }
 }
 @media (max-width: 1120px) {
   header {
@@ -291,14 +288,6 @@ dialog[open] {
   .hero .kicker {
     letter-spacing: 0.05em;
   }
-  .landscape img {
-    object-position: 69% center;
-  }
-  .hero:after {
-    background:
-      linear-gradient(90deg, #050505d6, #08080865 49%, transparent 80%),
-      linear-gradient(0deg, #070707cd, transparent 40%);
-  }
   .hero-copy p {
     max-width: 20em;
   }
@@ -377,48 +366,6 @@ dialog[open] {
     min-height: 100svh;
     --picture: clamp(265px, calc(100svh - 55vw - 215px), 112vw);
     padding: calc(var(--picture) - 38px) var(--gutter) 26px;
-  }
-  .landscape {
-    bottom: auto;
-    height: var(--picture);
-    top: 0;
-    mask-image: linear-gradient(#000 72%, transparent 98%);
-  }
-  .landscape img {
-    object-position: 83% center;
-  }
-  .hero:after {
-    height: calc(var(--picture) + 3px);
-    background: linear-gradient(
-      0deg,
-      #0c0c0b 1%,
-      #0c0c0b87 12%,
-      transparent 30%,
-      transparent 76%,
-      #070707a3 100%
-    );
-  }
-  .hero .field {
-    height: var(--picture);
-    mask-image: linear-gradient(#000 73%, transparent 98%);
-  }
-  .hero .companion,
-  .hero[data-world='1'] .companion {
-    top: calc(var(--picture) * 0.32);
-    left: 46%;
-    width: 35%;
-    height: calc(var(--picture) * 0.39);
-  }
-  .hero[data-world='1'] .companion {
-    top: calc(var(--picture) * 0.48);
-    height: calc(var(--picture) * 0.31);
-  }
-  .prints {
-    left: 22%;
-    gap: 9px;
-  }
-  .prints svg {
-    width: 17px;
   }
   .hero-copy {
     margin-bottom: auto;
@@ -578,7 +525,7 @@ dialog[open] {
     font-size: 12vw;
   }
   .news .display {
-    font-size: 10.4vw;
+    font-size: 10.1vw;
   }
   .news .row {
     align-items: center;
@@ -586,6 +533,7 @@ dialog[open] {
   }
   .news .row button {
     gap: 6px;
+    font-size: clamp(9px, 2.5vw, 13px);
   }
   .story {
     grid-template-columns: 1fr auto;
@@ -597,8 +545,27 @@ dialog[open] {
     gap: 14px;
     font-size: 10px;
   }
-  .story h3 {
+  .journal-tools .feed-source {
+    display: none;
+  }
+  .news-filters {
+    gap: clamp(16px, 5vw, 36px);
+  }
+  .news-filters button {
+    font-size: clamp(10px, 2.6vw, 13px);
+  }
+  .story > div.mono {
+    grid-column: 1/-1;
+  }
+  .story .story-heading {
     grid-row: 2;
+  }
+  .story-heading .mono {
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    color: #b5b0ad;
+  }
+  .story h3 {
     font-size: 23px;
   }
   .story > svg {
@@ -612,21 +579,13 @@ dialog[open] {
     grid-column: 1/-1;
     margin-bottom: 12px;
   }
-  .story:first-of-type h3,
+  .story:first-of-type .story-heading,
   .story:first-of-type > svg {
     grid-row: 3;
   }
   .community {
     padding-top: 71vw;
     min-height: 0;
-  }
-  .ocean {
-    height: 81vw;
-    object-position: 89% 40%;
-    mask-image: linear-gradient(#000 65%, transparent);
-  }
-  .community:before {
-    display: none;
   }
   .community h2 {
     font-size: 14.6vw;
@@ -648,9 +607,7 @@ dialog[open] {
   .footer-main h3 {
     margin-top: 28px;
   }
-  .topics {
-    margin-top: 36px;
-  }
+
   .footer-line {
     gap: 13px;
     font-size: 10px;
@@ -731,9 +688,6 @@ dialog[open] {
   .hero-copy p {
     max-width: 30em;
     font-size: 18px;
-  }
-  .landscape img {
-    object-position: 70% center;
   }
   .hero .button {
     font-size: 15px;

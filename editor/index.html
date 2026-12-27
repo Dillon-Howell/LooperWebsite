@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Studio journal — ArchaldStudio</title>
+    <link rel="icon" href="/media/archald.png" />
+    <link rel="stylesheet" href="/editor/journal.css" />
+    <script type="module" src="/editor/journal.js"></script>
+  </head>
+  <body>
+    <header>
+      <a href="/" target="_blank" rel="noopener"
+        ><img src="/media/archald.png" width="54" height="46" alt="ArchaldStudio" /> Studio journal</a
+      >
+      <span>Local editor</span>
+    </header>
+    <main>
+      <section aria-label="Edit your article">
+        <div class="heading">
+          <h1>Write a post</h1>
+          <a target="_blank" rel="noopener" href="/#news">News feed ↗</a>
+        </div>
+        <p>Saved posts appear on this computer. Going live requires a separate website deployment.</p>
+        <label
+          >Studio posts<select disabled id="entries">
+            <option value="">New article</option>
+          </select></label
+        >
+        <form id="editor">
+          <fieldset disabled>
+            <label>Title<input required maxlength="175" name="title" placeholder="Article headline" /></label>
+            <label
+              >URL slug<input
+                name="slug"
+                required
+                maxlength="90"
+                pattern="[a-z0-9]+(?:-[a-z0-9]+)*"
+                placeholder="article-headline"
+            /></label>
+            <div class="pair">
+              <label>Section<select name="game"></select></label>
+              <label>Article type<select name="category"></select></label>
+            </div>
+            <div class="pair">
+              <label>Date<input name="date" type="date" required /></label>
+              <label>Cover image<select name="image"></select></label>
+            </div>
+            <label
+              >Story<textarea
+                required
+                rows="9"
+                name="body"
+                maxlength="50000"
+                placeholder="Leave a blank line between paragraphs."
+              ></textarea>
+            </label>
+            <button type="submit">Save locally</button>
+          </fieldset>
+        </form>
+        <div id="status" role="status">Loading your journal…</div>
+        <a id="open" target="_blank" rel="noopener" hidden>Open saved article ↗</a>
+      </section>
+      <aside aria-label="Article preview">
+        <div class="caption">Preview</div>
+        <article>
+          <img id="cover" src="/media/studio-preview.jpg" alt="" />
+          <div id="category"></div>
+          <h2 id="headline"></h2>
+          <div id="body"></div>
+        </article>
+      </aside>
+    </main>
+  </body>
+</html>
